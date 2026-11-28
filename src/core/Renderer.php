@@ -112,7 +112,7 @@ final class Renderer
             }
         }
 
-        $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+        $json = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS);
 
         return sprintf(
             '<div class="hikari-flipbook" id="%s" style="%s" data-flipbook=\'%s\'>%s</div>',

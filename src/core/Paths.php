@@ -57,9 +57,15 @@ final class Paths
 
         foreach ($source->files() as $file) {
             $file   = self::normalise($file);
-            $urls[] = self::isInside($file, $root) ? $base . substr($file, strlen($root)) : $file;
+            $urls[] = self::isInside($file, $root) ? $base . self::encode(substr($file, strlen($root))) : $file;
         }
 
         return $urls;
+    }
+
+    /** A path under the site as a URL path: each name encoded, the slashes kept. */
+    private static function encode(string $path): string
+    {
+        return implode('/', array_map('rawurlencode', explode('/', $path)));
     }
 }

@@ -64,7 +64,7 @@ class HotspotsField extends FormField
                 'pages'   => Paths::urls($platform, $source),
                 'strings' => self::strings(),
             ],
-            JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP
+            JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS
         );
 
         return sprintf(

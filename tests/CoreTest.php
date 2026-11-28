@@ -433,6 +433,21 @@ check('never overrides a link the site typed', $shopped[2]['href'] === '/mine' &
 $plain = renderHotspots(new FakePlatform($root), $spots);
 check('leaves hotspots alone on a host with no shop', !isset($plain[0]['href']));
 
+// An apostrophe in a label or a file name must not end the single-quoted attribute.
+@mkdir($root . '/quote', 0777, true);
+file_put_contents($root . "/quote/it's x' onmouseover='alert(1).png", 'x');
+$quoted = (new Renderer(new FakePlatform($root)))->render(
+    Source::fromPath(new FakePlatform($root), 'quote'),
+    new Config(['hotspots' => [['page' => 0, 'width' => 0.2, 'height' => 0.2, 'href' => '/a', 'label' => "O'Brien's"]]]),
+    'book-quote'
+);
+preg_match("/<div class=\"hikari-flipbook\"[^>]*>/", $quoted, $tag);
+check('keeps an apostrophe inside the attribute', substr_count($tag[0] ?? '', "'") === 2 && strpos($tag[0] ?? '', 'onmouseover=') === false);
+preg_match("/data-flipbook='(.*?)'>/", $quoted, $found);
+$read = json_decode(html_entity_decode($found[1] ?? '', ENT_QUOTES), true);
+check('still reads the label with its apostrophe', ($read['options']['hotspots'][0]['label'] ?? '') === "O'Brien's");
+check('encodes a file name in the page address', strpos($found[1] ?? '', "it%27s%20x%27%20onmouseover%3D%27alert%281%29.png") !== false);
+
 // --- a book only its buyers may read -----------------------------------------
 
 /** The whole rendering, since the gate has to come before anything is written. */
